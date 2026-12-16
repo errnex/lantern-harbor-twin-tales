@@ -5,7 +5,7 @@
 // Keyboard: arrows + Enter mark, Tab swaps panel, H hint, P pause, R restart.
 
 import { LEVELS, TOTAL_DIFFS, PANEL_W, PANEL_H } from './scenes.js';
-import { rr, glow, lantern, star, rng } from './paint.js';
+import { rr, glow, lantern, star, rng, grain, foreground } from './paint.js';
 import { sfxFind, sfxMiss, sfxHint, sfxClick, sfxClear, sfxTimeUp, setMuted, isMuted, unlockAudio } from './audio.js';
 
 const canvas = document.getElementById('game');
@@ -38,6 +38,12 @@ function panelBitmap(levelIdx, variant) {
     c.save();
     rr(c, 0, 0, PANEL_W, PANEL_H, 18); c.clip();
     LEVELS[levelIdx].paint(c, variant);
+    // revision: painterly grain + foreground fringe on every scene (harbor and
+    // reef paint their own tinted versions inside scenes.js)
+    if (levelIdx !== 0 && levelIdx !== 2) {
+      grain(c, 500 + levelIdx * 17, PANEL_W, PANEL_H, 750);
+      foreground(c, 600 + levelIdx * 17, PANEL_W, PANEL_H, 'rgba(10,14,38,0.42)');
+    }
     // gentle vignette so both pictures feel like framed prints
     const g = c.createRadialGradient(PANEL_W / 2, PANEL_H / 2, PANEL_H * 0.42, PANEL_W / 2, PANEL_H / 2, PANEL_H * 0.86);
     g.addColorStop(0, 'rgba(0,0,0,0)');
@@ -239,20 +245,22 @@ function drawPanels(t) {
     for (const i of state.found) {
       const d = level().diffs[i];
       const mx = x + d.x, my = y + d.y;
-      glow(ctx, mx, my, d.r + 22, 'rgba(255,209,102,0.95)', 0.55);
-      ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.arc(mx, my, d.r, 0, 7); ctx.stroke();
-      ctx.strokeStyle = 'rgba(255,246,224,0.95)'; ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.arc(mx, my, d.r + 5, 0, 7); ctx.stroke();
+      // revision: tighter ring + smaller badge so the found detail stays visible
+      const ringR = Math.max(17, d.r * 0.74);
+      glow(ctx, mx, my, ringR + 14, 'rgba(255,209,102,0.95)', 0.45);
+      ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.arc(mx, my, ringR, 0, 7); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,246,224,0.95)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(mx, my, ringR + 4, 0, 7); ctx.stroke();
       ctx.fillStyle = '#2e9e6b';
-      ctx.beginPath(); ctx.arc(mx + d.r * 0.72, my - d.r * 0.72, 13, 0, 7); ctx.fill();
-      ctx.strokeStyle = '#fff6e0'; ctx.lineWidth = 2.4;
-      ctx.beginPath(); ctx.arc(mx + d.r * 0.72, my - d.r * 0.72, 13, 0, 7); ctx.stroke();
-      ctx.lineWidth = 3.4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(mx + ringR * 0.72, my - ringR * 0.72, 9.5, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#fff6e0'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(mx + ringR * 0.72, my - ringR * 0.72, 9.5, 0, 7); ctx.stroke();
+      ctx.lineWidth = 2.8; ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(mx + d.r * 0.72 - 6, my - d.r * 0.72);
-      ctx.lineTo(mx + d.r * 0.72 - 1.5, my - d.r * 0.72 + 5);
-      ctx.lineTo(mx + d.r * 0.72 + 6.5, my - d.r * 0.72 - 5.5);
+      ctx.moveTo(mx + ringR * 0.72 - 4.5, my - ringR * 0.72);
+      ctx.lineTo(mx + ringR * 0.72 - 1, my - ringR * 0.72 + 4);
+      ctx.lineTo(mx + ringR * 0.72 + 5, my - ringR * 0.72 - 4.5);
       ctx.stroke();
     }
     // hint pulse on the twin only

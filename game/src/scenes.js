@@ -6,7 +6,7 @@
 import {
   rng, rr, sky, glow, stars, moon, cloud, hills, pine, roundTree, house, lantern,
   lanternString, person, boat, bird, crate, barrel, flagPole, star, flower,
-  mushroom, signPost, sparkleField,
+  mushroom, signPost, sparkleField, grain, foreground,
 } from './paint.js';
 
 export const PANEL_W = 596;
@@ -93,7 +93,22 @@ function harbor(c, v) {
   person(c, 356, 490, 0.78, '#7a4a8c', '#ffd166', '#c68642', '#ff8fab');
   lantern(c, 36, 430, 1.05, '#ffc46b');
   lantern(c, 566, 426, 0.95, '#ff9e7b');
-  sparkleField(c, 31, PANEL_W, 500, 26, '#ffe9a8');
+  // revision density: bunting, dock clutter, ropes and two foreground figures
+  // (identical on both panels; none of it covers a difference target)
+  lanternString(c, 20, 150, 240, 132, 20, 6, ['#ff8fab', '#ffd166', '#7bd3c3', '#ffb84d'], 1);
+  crate(c, 186, 464, 0.95, '#8a5a33', '#7bd3c3');
+  crate(c, 410, 466, 0.9, '#a9743f', '#ff8fab');
+  barrel(c, 96, 480, 1.0, '#a63d40'); barrel(c, 500, 482, 0.95, '#2e7d6b');
+  c.strokeStyle = 'rgba(240,220,180,0.75)'; c.lineWidth = 3; c.lineCap = 'round';
+  for (const [rx, ry] of [[150, 486], [392, 488], [548, 462]]) {
+    c.beginPath(); c.ellipse(rx, ry, 20, 7, 0, 0, 7); c.stroke();
+    c.beginPath(); c.ellipse(rx, ry - 3, 13, 5, 0, 0, 7); c.stroke();
+  }
+  person(c, 586, 496, 0.98, '#31597f', '#ffd166', '#8d5524', '#ff8fab');
+  person(c, 40, 494, 0.9, '#e4572e', '#1f2a44', '#f2c49b', null);
+  sparkleField(c, 31, PANEL_W, 500, 40, '#ffe9a8');
+  grain(c, 101, PANEL_W, PANEL_H, 800);
+  foreground(c, 102, PANEL_W, PANEL_H, 'rgba(12,16,44,0.50)');
 }
 
 function stall(c, x, y, w, awning, awning2, sign, goods) {
@@ -356,6 +371,35 @@ function reef(c, v) {
     c.fillStyle = '#10233b';
     c.beginPath(); c.arc(x - 7, y - 9, 2.6, 0, 7); c.arc(x + 7, y - 9, 2.6, 0, 7); c.fill();
   }
+  // revision density: rock arch, extra reef life and plankton fill the old
+  // empty water (identical on both panels, clear of every difference target)
+  c.fillStyle = 'rgba(14,70,96,0.85)';
+  c.beginPath(); c.ellipse(16, 300, 34, 130, 0.12, 0, 7); c.fill();
+  c.beginPath(); c.ellipse(584, 120, 30, 96, -0.1, 0, 7); c.fill();
+  c.fillStyle = 'rgba(255,255,255,0.14)';
+  c.beginPath(); c.ellipse(8, 250, 12, 70, 0.12, 0, 7); c.fill();
+  coral(c, 58, 492, 0.95, '#ff8fab', '#ffe29e');
+  coral(c, 196, 496, 0.62, '#7bd3c3', '#fff6e0');
+  coral(c, 566, 494, 0.9, '#b388eb', '#ffd166');
+  for (const [x, hgt] of [[150, 84], [262, 66], [408, 78], [492, 60]]) {
+    c.strokeStyle = '#37b57f'; c.lineWidth = 8; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x, 486);
+    c.bezierCurveTo(x - 14, 486 - hgt * 0.4, x + 14, 486 - hgt * 0.7, x - 3, 486 - hgt);
+    c.stroke();
+  }
+  fish(c, 268, 258, 0.72, '#ffd166', '#31597f');
+  fish(c, 150, 402, 0.64, '#ff9e5e', '#fff3d6', true);
+  fish(c, 508, 404, 0.6, '#8ecae6', '#0b4a6e', true);
+  fish(c, 386, 150, 0.55, '#ff8fab', '#fff0f5');
+  const pr = rng(77);
+  for (let i = 0; i < 130; i++) {
+    c.globalAlpha = 0.18 + pr() * 0.5;
+    c.fillStyle = pr() > 0.6 ? '#dff6ff' : '#ffe9a8';
+    c.beginPath(); c.arc(pr() * PANEL_W, pr() * 440, 0.8 + pr() * 1.9, 0, 7); c.fill();
+  }
+  c.globalAlpha = 1;
+  grain(c, 303, PANEL_W, PANEL_H, 700);
+  foreground(c, 304, PANEL_W, PANEL_H, 'rgba(6,44,64,0.45)');
 }
 
 function alpine(c, v) {

@@ -137,6 +137,15 @@ export function house(c, x, y, w, h, wall, roof, opts = {}) {
   c.fillRect(x, y - h, w * 0.22, h);
   c.fillStyle = 'rgba(0,0,0,0.13)';
   c.fillRect(x + w * 0.8, y - h, w * 0.2, h);
+  // plaster/brick texture + base shadow so walls stop reading as flat blocks
+  c.strokeStyle = 'rgba(120,80,50,0.20)'; c.lineWidth = 1.4;
+  for (let yy = y - h + 12; yy < y - 6; yy += 13) {
+    c.beginPath(); c.moveTo(x + 3, yy); c.lineTo(x + w - 3, yy); c.stroke();
+  }
+  c.fillStyle = 'rgba(0,0,0,0.20)'; c.fillRect(x, y - 7, w, 7);
+  // chimney (no smoke here: one scene's difference IS chimney smoke)
+  c.fillStyle = '#8a5a4a'; c.fillRect(x + w * 0.68, y - h - h * 0.44, 13, h * 0.34);
+  c.fillStyle = 'rgba(0,0,0,0.25)'; c.fillRect(x + w * 0.68, y - h - h * 0.44, 13, 5);
   // roof
   c.fillStyle = roof;
   if (roofStyle === 'gable') {
@@ -213,7 +222,8 @@ export function lanternString(c, x1, y1, x2, y2, sag, n, cols, seed = 1, skip = 
 }
 
 export function person(c, x, y, s, coat, hat = '#334155', skin = '#f2c49b', bag = null) {
-  c.fillStyle = 'rgba(0,0,0,0.2)';
+  s = s * 1.34; // revision: characters read at thumbnail scale, not as specks
+  c.fillStyle = 'rgba(0,0,0,0.28)';
   c.beginPath(); c.ellipse(x, y + 2, 13 * s, 4 * s, 0, 0, 7); c.fill();
   c.fillStyle = '#2f3548';
   c.fillRect(x - 7 * s, y - 20 * s, 5.5 * s, 20 * s);
@@ -361,6 +371,47 @@ export function signPost(c, x, y, s, text, col = '#8a5a33', flip = false) {
   if (flip) c.scale(-1, 1);
   c.fillText(text, flip ? -22 * s : 22 * s, 0);
   c.restore();
+}
+
+// Painterly grain + soft top light, laid identically over both panels so it
+// adds texture/depth without ever becoming a difference itself.
+export function grain(c, seed, w, h, n = 900) {
+  const r = rng(seed);
+  for (let i = 0; i < n; i++) {
+    const x = r() * w, y = r() * h, s = 0.7 + r() * 2.1;
+    c.globalAlpha = 0.04 + r() * 0.10;
+    c.fillStyle = r() > 0.5 ? '#ffffff' : '#10102e';
+    c.beginPath(); c.ellipse(x, y, s * 1.8, s * 0.7, r() * 3, 0, 7); c.fill();
+  }
+  c.globalAlpha = 1;
+  const g = c.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, 'rgba(255,244,214,0.13)');
+  g.addColorStop(0.45, 'rgba(255,244,214,0)');
+  g.addColorStop(1, 'rgba(6,8,32,0.20)');
+  c.fillStyle = g; c.fillRect(0, 0, w, h);
+}
+
+// Foreground fringe: dark silhouetted leaves/grass along the bottom edge,
+// framing every scene like a storybook plate (identical on both panels).
+export function foreground(c, seed, w, h, col = 'rgba(10,14,38,0.55)') {
+  const r = rng(seed);
+  c.fillStyle = col;
+  for (let x = -10; x < w + 10; x += 14) {
+    const bh = 14 + r() * 30;
+    c.beginPath();
+    c.moveTo(x, h);
+    c.quadraticCurveTo(x + 5, h - bh, x + 11 + r() * 6, h - bh - 8 - r() * 12);
+    c.quadraticCurveTo(x + 10, h - bh * 0.5, x + 15, h);
+    c.closePath(); c.fill();
+  }
+  for (const cx of [0, w]) {
+    for (let i = 0; i < 7; i++) {
+      const y = h - 6 - i * 13, len = 34 - i * 3.4;
+      c.beginPath();
+      c.ellipse(cx + (cx ? -len / 2 : len / 2), y, len / 2, 6.5, cx ? 0.5 : -0.5, 0, 7);
+      c.fill();
+    }
+  }
 }
 
 export function sparkleField(c, seed, w, h, n, col) {
